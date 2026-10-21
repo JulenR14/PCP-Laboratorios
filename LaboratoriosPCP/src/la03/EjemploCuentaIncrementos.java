@@ -20,8 +20,8 @@ class CuentaIncrementos {
 // ============================================================================
 class MiHebra extends Thread {
     // ============================================================================
-    int                numIters;
-    CuentaIncrementos  c;
+    int numIters;
+    CuentaIncrementos c;
     
     // --------------------------------------------------------------------------
     public MiHebra( int numIters, CuentaIncrementos c ) {
