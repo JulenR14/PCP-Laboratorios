@@ -63,15 +63,15 @@ public class EjemploMuestraPrimosEnVector {
     t1 = System.nanoTime();
     // Gestion de hebras para la implementacion paralela ciclica
     // (A) ....
-    MiHebraPrimoDistCiclica[] hebras = new MiHebraPrimoDistCiclica[numHebras];
+    MiHebraPrimoDistCiclica[] hebrasCiclicas = new MiHebraPrimoDistCiclica[numHebras];
     for (int i=0; i < numHebras; i++){
-      hebras[i] = new MiHebraPrimoDistCiclica(vectorTrabajo, i, numHebras);
-      hebras[i].start();
+      hebrasCiclicas[i] = new MiHebraPrimoDistCiclica(vectorTrabajo, i, numHebras);
+      hebrasCiclicas[i].start();
     }
 
     for (int i=0; i < numHebras; i++){
         try {
-            hebras[i].join();
+          hebrasCiclicas[i].join();
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
@@ -84,6 +84,23 @@ public class EjemploMuestraPrimosEnVector {
     // Implementacion paralela por bloques.
     //
     // (C) ....
+    MiHebraPrimoDistPorBloques[] hebras = new MiHebraPrimoDistPorBloques[numHebras];
+    for (int i=0; i < numHebras; i++){
+      hebras[i] = new MiHebraPrimoDistPorBloques(vectorTrabajo, i, numHebras);
+      hebras[i].start();
+    }
+
+    for (int i=0; i < numHebras; i++){
+      try {
+        hebras[i].join();
+      } catch (InterruptedException e) {
+        throw new RuntimeException(e);
+      }
+    }
+    t2 = System.nanoTime();
+    tc = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
+    System.out.println( "Tiempo paralela ciclica (seg.):              " + tc );
+    System.out.println( "Incremento paralela bloques:                 " + (ts/tc) ); // (B)
     //
     // Implementacion paralela dinamica.
     //
@@ -124,6 +141,30 @@ class MiHebraPrimoDistCiclica extends Thread{
 
   public void run(){
     for (int i = miId; i < vector.length; i += numHebras){
+      if (EjemploMuestraPrimosEnVector.esPrimo(vector[i])){
+        System.out.println( "  Encontrado primo: " + vector[ i ]  + ", Hebra" + miId);
+      }
+    }
+  }
+}
+
+class MiHebraPrimoDistPorBloques extends Thread{
+  private int miId;
+  private int numHebras;
+  private long vector[];
+
+  public MiHebraPrimoDistPorBloques(long[] v, int id, int numHebras){
+    this.miId = id;
+    this.vector = v;
+    this.numHebras = numHebras;
+  }
+
+  public void run(){
+    int tam = (vector.length - numHebras - 1)/numHebras;
+    int ini = tam * miId;
+    int fin = Math.min(ini + tam, vector.length);
+
+    for (int i = ini; i < fin; i++){
       if (EjemploMuestraPrimosEnVector.esPrimo(vector[i])){
         System.out.println( "  Encontrado primo: " + vector[ i ]  + ", Hebra" + miId);
       }
