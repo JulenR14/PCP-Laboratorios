@@ -44,15 +44,17 @@ public class EjemploMuestraPrimosEnVector {
     System.out.println( "" );
     System.out.println( "Implementacion secuencial." );
     t1 = System.nanoTime();
+    int contador = 0;
     for( int i = 0; i < vectorTrabajo.length; i++ ) {
       if( esPrimo( vectorTrabajo[ i ] ) ) {
-        System.out.println( "  Encontrado primo: " + vectorTrabajo[ i ] );
+        contador++;
+        System.out.println( "  Encontrado primo: " + vectorTrabajo[ i ]  + " " + contador);
       }
     }
     t2 = System.nanoTime();
     ts = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
     System.out.println( "Tiempo secuencial (seg.):                    " + ts );
-/*
+
     //
     // Implementacion paralela ciclica.
     //
@@ -61,10 +63,23 @@ public class EjemploMuestraPrimosEnVector {
     t1 = System.nanoTime();
     // Gestion de hebras para la implementacion paralela ciclica
     // (A) ....
+    MiHebraPrimoDistCiclica[] hebras = new MiHebraPrimoDistCiclica[numHebras];
+    for (int i=0; i < numHebras; i++){
+      hebras[i] = new MiHebraPrimoDistCiclica(vectorTrabajo, i, numHebras);
+      hebras[i].start();
+    }
+
+    for (int i=0; i < numHebras; i++){
+        try {
+            hebras[i].join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
     t2 = System.nanoTime();
     tc = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
     System.out.println( "Tiempo paralela ciclica (seg.):              " + tc );
-    System.out.println( "Incremento paralela ciclica:                 " + ... ); // (B)
+    System.out.println( "Incremento paralela ciclica:                 " + (ts/tc) ); // (B)
     //
     // Implementacion paralela por bloques.
     //
@@ -73,7 +88,7 @@ public class EjemploMuestraPrimosEnVector {
     // Implementacion paralela dinamica.
     //
     // (D) ....
-*/
+
   }
 
   // -------------------------------------------------------------------------
@@ -96,6 +111,25 @@ public class EjemploMuestraPrimosEnVector {
 // Definicion de las Clases Hebras
 //
 // (E) ....
+class MiHebraPrimoDistCiclica extends Thread{
+  private int miId;
+  private int numHebras;
+  private long vector[];
+
+  public MiHebraPrimoDistCiclica(long[] v, int id, int numHebras){
+    this.miId = id;
+    this.vector = v;
+    this.numHebras = numHebras;
+  }
+
+  public void run(){
+    for (int i = miId; i < vector.length; i += numHebras){
+      if (EjemploMuestraPrimosEnVector.esPrimo(vector[i])){
+        System.out.println( "  Encontrado primo: " + vector[ i ]  + ", Hebra" + miId);
+      }
+    }
+  }
+}
 
 // ===========================================================================
 class VectorNumeros {
