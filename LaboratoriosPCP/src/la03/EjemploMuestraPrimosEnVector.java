@@ -86,6 +86,9 @@ public class EjemploMuestraPrimosEnVector {
     // Implementacion paralela por bloques.
     //
     // (C) ....
+    System.out.println( "" );
+    System.out.println( "Implementacion paralela por bloques." );
+    t1 = System.nanoTime();
     MiHebraPrimoDistPorBloques[] hebras = new MiHebraPrimoDistPorBloques[numHebras];
     for (int i=0; i < numHebras; i++){
       hebras[i] = new MiHebraPrimoDistPorBloques(vectorTrabajo, i, numHebras);
@@ -100,13 +103,16 @@ public class EjemploMuestraPrimosEnVector {
       }
     }
     t2 = System.nanoTime();
-    tc = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
-    System.out.println( "Tiempo paralela ciclica (seg.):              " + tc );
-    System.out.println( "Incremento paralela bloques:                 " + (ts/tc) ); // (B)
+    tb = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
+    System.out.println( "Tiempo paralela por bloques (seg.):              " + tb );
+    System.out.println( "Incremento paralela bloques:                 " + (ts/tb) ); // (B)
     //
     // Implementacion paralela dinamica.
     //
     // (D) ....
+    System.out.println( "" );
+    System.out.println( "Implementacion paralela dinamica." );
+    t1 = System.nanoTime();
     MiHebraPrimoDistDinamica[] hebrasDinamicas = new MiHebraPrimoDistDinamica[numHebras];
     AtomicInteger pos = new AtomicInteger(0);
     for (int i=0; i < numHebras; i++){
@@ -122,9 +128,9 @@ public class EjemploMuestraPrimosEnVector {
       }
     }
     t2 = System.nanoTime();
-    tc = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
-    System.out.println( "Tiempo paralela ciclica (seg.):              " + tc );
-    System.out.println( "Incremento paralela bloques:                 " + (ts/tc) ); // (B)
+    td = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
+    System.out.println( "Tiempo paralela dinámica (seg.):              " + td );
+    System.out.println( "Incremento paralela dinamica:                " + (ts/td) ); // (B)
 
   }
 
@@ -211,6 +217,12 @@ class MiHebraPrimoDistDinamica extends Thread{
         }
         posicion = pos.getAndIncrement();
       }
+
+      /*for (int i = pos.getAndIncrement(); i > vector.length; i = pos.getAndIncrement()){
+        if (EjemploMuestraPrimosEnVector.esPrimo(vector[i])){
+          System.out.println( "  Encontrado primo: " + vector[ i ]  + ", Hebra" + miId);
+        }
+      }*/
   }
 }
 
