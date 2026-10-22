@@ -1,5 +1,7 @@
 package la03;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 // ===========================================================================
 public class EjemploMuestraPrimosEnVector {
 // ===========================================================================
@@ -105,6 +107,24 @@ public class EjemploMuestraPrimosEnVector {
     // Implementacion paralela dinamica.
     //
     // (D) ....
+    MiHebraPrimoDistDinamica[] hebrasDinamicas = new MiHebraPrimoDistDinamica[numHebras];
+    AtomicInteger pos = new AtomicInteger(0);
+    for (int i=0; i < numHebras; i++){
+      hebrasDinamicas[i] = new MiHebraPrimoDistDinamica(vectorTrabajo, pos, i);
+      hebrasDinamicas[i].start();
+    }
+
+    for (int i=0; i < numHebras; i++){
+      try {
+        hebrasDinamicas[i].join();
+      } catch (InterruptedException e) {
+        throw new RuntimeException(e);
+      }
+    }
+    t2 = System.nanoTime();
+    tc = ( ( double ) ( t2 - t1 ) ) / 1.0e9;
+    System.out.println( "Tiempo paralela ciclica (seg.):              " + tc );
+    System.out.println( "Incremento paralela bloques:                 " + (ts/tc) ); // (B)
 
   }
 
@@ -169,6 +189,28 @@ class MiHebraPrimoDistPorBloques extends Thread{
         System.out.println( "  Encontrado primo: " + vector[ i ]  + ", Hebra" + miId);
       }
     }
+  }
+}
+
+class MiHebraPrimoDistDinamica extends Thread{
+  private AtomicInteger pos;
+  private long vector[];
+  private int miId;
+
+  public MiHebraPrimoDistDinamica(long[] v, AtomicInteger pos, int id){
+    this.vector = v;
+    this.pos = pos;
+    this.miId = id;
+  }
+
+  public void run(){
+      int posicion = pos.getAndIncrement();
+      while (posicion < vector.length){
+        if (EjemploMuestraPrimosEnVector.esPrimo(vector[posicion])){
+          System.out.println( "  Encontrado primo: " + vector[ posicion ]  + ", Hebra" + miId);
+        }
+        posicion = pos.getAndIncrement();
+      }
   }
 }
 
