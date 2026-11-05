@@ -525,9 +525,10 @@ class MiHebraCalculadoraUnDisparoUnaHebra extends Thread{
             this.listaP.remove( i );
             i--; // Corrige el indice para no saltar el siguiente elemento
           }
+          duermeUnPoco( 2L );
         }
 
-        duermeUnPoco( 2L );
+
 
       } catch( InterruptedException e ) {
         e.printStackTrace();
