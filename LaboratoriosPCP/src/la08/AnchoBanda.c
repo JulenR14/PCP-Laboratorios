@@ -152,7 +152,7 @@ int main( int argc, char * argv[] ) {
     if (miId == 0){
       tiempoTotal = t2 - t1;
       tiempoPorMensajeEnMicroseg = ( tiempoTotal * 1.0e6 ) / ( double ) numMensajes;
-      anchoDeBandaEnMbs = ( ( double ) numMensajes * ( double ) tam ) / ( tiempoTotal * 1024.0 * 1024.0 );
+      anchoDeBandaEnMbs = ( ( double ) numMensajes * ( double ) tam ) / ( tiempoTotal * 1e6 );
     }
 
     // Escritura de resultados.
