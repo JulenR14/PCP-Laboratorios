@@ -93,18 +93,21 @@ int main( int argc, char *argv[] ) {
 
     // Inicio del calculo de la reduccion en secuencial y de su coste (tSec)
     // t1 = ... ; // ... (A)
+    t1 = MPI_Wtime();
     sumaInicial = 0;
     for( i = 0; i < dimVectorInicial; i++ ) {
       sumaInicial += evaluaFuncion( vectorInicial[ i ] );
     }
     // Finalizacion del calculo de la reduccion en secuencial y de su coste (tSec)
     // t2 = ... ; // ... (B)
+    t2 = MPI_Wtime();
     tSec = t2 - t1;
   }
 
   // Todos los procesos crean e inicializan "vectorLocal".
   // La siguiente linea no es correcta. Debes arreglarla.
   // dimVectorLocal = ... ; // ... (C)
+  dimVectorLocal = dimVectorInicial / numProcs;
   vectorLocal = ( double * ) malloc( dimVectorLocal * sizeof( double ) );
   for( i = 0; i < dimVectorLocal; i++ ) {
     vectorLocal[ i ] = -1.0;
@@ -115,6 +118,23 @@ int main( int argc, char *argv[] ) {
   // Al final de esta fase, cada proceso debe tener sus correspondientes datos 
   // propios en "vectorLocal", y el proceso 0 debe saber cuanto ha costado (tDis).
   // ... (D)
+  t1 = MPI_Wtime();
+  if( miId == 0 ) {
+    // El proceso 0 se queda con el primer bloque: lo copia a su vectorLocal
+    for( i = 0; i < dimVectorLocal; i++ ) {
+      vectorLocal[ i ] = vectorInicial[ i ];
+    }
+    // Envia a cada proceso prc su bloque, que empieza en la posicion prc*dimVectorLocal
+    for( prc = 1; prc < numProcs; prc++ ) {
+      MPI_Send( &vectorInicial[ prc * dimVectorLocal ], dimVectorLocal, MPI_DOUBLE,
+                prc, 88, MPI_COMM_WORLD );
+    }
+  } else {
+    // El resto de procesos recibe su bloque directamente en vectorLocal
+    MPI_Recv( vectorLocal, dimVectorLocal, MPI_DOUBLE, 0, 88, MPI_COMM_WORLD, &st );
+  }
+  t2 = MPI_Wtime();
+  tDis = t2 - t1;
 
 #ifdef IMPRIME
   // Todos los procesos imprimen su vector local.
